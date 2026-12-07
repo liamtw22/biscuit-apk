@@ -125,6 +125,17 @@ To publish a newly built feed:
 tools/publish-feed.sh /path/to/built/feed
 ```
 
+The feed folder may hold a `notes/` folder with one `<release>.md` per release
+(`tools/ci/feed.sh` in pmaports-biscuit writes it). The script publishes those
+files to `notes/` beside `edge/` on the site, which is where the Echo looks for
+the notes of a waiting update (one folder above its `.../edge` repository
+line). Because the branch is replaced on every publish, the notes already on
+the branch are carried over; a file with the same name is replaced. The script
+refuses, and publishes nothing, for a file that is not named like a release
+(`v1.1.md`, `v1.0.1.md`) or is empty or over 65,536 bytes, the size the Echo
+itself refuses. A feed folder with no `notes/` folder publishes as before, and
+`NOTES=0` skips the folder (earlier notes are still kept).
+
 ## Building the packages
 
 The packages are built from
