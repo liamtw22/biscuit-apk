@@ -77,7 +77,7 @@ apk add device-amazon-biscuit-sendspin   # + music speaker</code></pre>
 <p class="sub">A device installed from a release zip already has the key and the feed configured.</p>
 <h2>Source</h2>
 <p>Packages: <a href="https://github.com/liamtw22/pmaports-biscuit">github.com/liamtw22/pmaports-biscuit</a><br>
-Kernel: <a href="https://github.com/liamtw22/linux-mtk/tree/biscuit-r243">github.com/liamtw22/linux-mtk</a> (branch <code>biscuit-r243</code>)<br>
+Kernel: <a href="https://github.com/liamtw22/linux-mtk/tree/biscuit-r247">github.com/liamtw22/linux-mtk</a> (branch <code>biscuit-r247</code>)<br>
 Feed tooling: <a href="https://github.com/liamtw22/biscuit-apk">github.com/liamtw22/biscuit-apk</a></p>
 <h2>Contents</h2>
 HTML

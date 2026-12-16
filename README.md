@@ -53,7 +53,7 @@ stop seeing its own updates.
 | `device-amazon-biscuit-sendspin` | The [Sendspin](https://github.com/Sendspin/sendspin-cli) player and the music visualiser that drives the ring. |
 | `device-amazon-biscuit-pulseaudio` | Configuration, pulled in automatically if PulseAudio is installed. |
 | `device-amazon-biscuit-nonfree-firmware` | No firmware: only the list that tells `mkinitfs` to put the owner's own imported firmware into the initramfs. |
-| `linux-amazon-biscuit` | The kernel. Source: [liamtw22/linux-mtk](https://github.com/liamtw22/linux-mtk/tree/biscuit-r243), branch `biscuit-r243`; the release page also carries a complete source archive. |
+| `linux-amazon-biscuit` | The kernel. Source: [liamtw22/linux-mtk](https://github.com/liamtw22/linux-mtk/tree/biscuit-r247), branch `biscuit-r247`; the release page also carries a complete source archive. |
 
 The two applications are independent - install either, both or neither:
 
