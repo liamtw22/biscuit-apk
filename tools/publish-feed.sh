@@ -39,6 +39,81 @@ trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/edge/$ARCH"
 cp "$SRC"/*.apk "$SRC/APKINDEX.tar.gz" "$TMP/edge/$ARCH/"
+
+# Release notes. The Echo fetches the notes of a waiting update from
+# <repository line minus its last part>/notes/<release>.md, one folder above
+# .../edge, so they go to notes/ beside edge/ on the site. tools/ci/feed.sh in
+# pmaports writes them as <feed dir>/notes/<release>.md.
+#
+# The site is rewritten as one fresh commit, so notes of earlier releases are
+# carried over from the branch as it stands on the origin; a release in this
+# feed folder replaces its own earlier file. Nothing is published unless every
+# file passes the checks below. NOTES=0 publishes no notes from this feed
+# folder (earlier ones are still carried over).
+NOTES=${NOTES:-1}
+# The Echo refuses a notes file over this size (NOTES_MAX= in
+# device/testing/device-amazon-biscuit/biscuit-pkgjob.sh of pmaports-biscuit,
+# 65536 at v1.1); this repository has no copy of that file to read it from.
+NOTES_MAX=65536
+mkdir -p "$TMP/notes"
+
+# The Echo's own rule for a release name (release_name_ok in biscuit-pkgjob.sh).
+release_name_ok() {
+  case $1 in
+    ''|*[!0-9a-z.-]*) return 1 ;;
+  esac
+  printf '%s\n' "$1" | grep -Eqx 'v[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-z]+)?'
+}
+
+# Earlier notes: from the origin's current branch, if it has one. A branch
+# that does not exist yet is the first publish; a branch that cannot be read
+# stops the run, because publishing without it would delete those notes.
+rc=0
+git ls-remote --exit-code --heads "$ORIGIN" "$BRANCH" >/dev/null 2>&1 || rc=$?
+case $rc in
+  0)
+    OLD="$TMP.old"
+    mkdir -p "$OLD"
+    trap 'rm -rf "$TMP" "$OLD"' EXIT
+    git -C "$OLD" init -q
+    git -C "$OLD" fetch -q --depth 1 "$ORIGIN" "$BRANCH" \
+      || die "cannot read $BRANCH of $ORIGIN to keep its earlier notes"
+    if [ -n "$(git -C "$OLD" ls-tree --name-only FETCH_HEAD notes/)" ]; then
+      git -C "$OLD" archive FETCH_HEAD notes | tar -x -C "$TMP"
+    fi
+    ;;
+  2) echo "publish-feed: no $BRANCH on the origin yet: no earlier notes to keep" ;;
+  *) die "cannot reach $ORIGIN to read its earlier notes (ls-remote exit $rc)" ;;
+esac
+KEPT=$(ls -1 "$TMP/notes" | wc -l | tr -d ' ')
+
+NEW=0
+if [ "$NOTES" = 0 ]; then
+  echo "publish-feed: NOTES=0: no notes taken from $SRC; $KEPT earlier note file(s) kept"
+elif [ ! -d "$SRC/notes" ]; then
+  echo "publish-feed: no notes/ folder in $SRC: publishing no new release notes ($KEPT earlier note file(s) kept); the Echo's pages then link to the release instead"
+else
+  for f in "$SRC"/notes/* "$SRC"/notes/.[!.]*; do
+    [ -e "$f" ] || [ -L "$f" ] || continue
+    n=$(basename "$f")
+    case $n in
+      *.md) ;;
+      *) die "notes/$n is not a release notes file (<release>.md)" ;;
+    esac
+    release_name_ok "${n%.md}" \
+      || die "notes/$n: '${n%.md}' is not a release name the Echo asks for (like v1.1 or v1.0.1)"
+    [ -f "$f" ] && [ ! -L "$f" ] || die "notes/$n is not a regular file"
+    size=$(wc -c < "$f" | tr -d ' ')
+    [ "$size" -gt 0 ] || die "notes/$n is empty, which the Echo refuses"
+    [ "$size" -le "$NOTES_MAX" ] \
+      || die "notes/$n is $size bytes, over the Echo's cap of $NOTES_MAX bytes (NOTES_MAX in biscuit-pkgjob.sh), which it refuses"
+    cp "$f" "$TMP/notes/$n"
+    NEW=$((NEW + 1))
+  done
+  [ "$NEW" -gt 0 ] || echo "publish-feed: notes/ in $SRC holds no files: publishing no new release notes"
+  echo "publish-feed: notes: $NEW from $SRC, $KEPT earlier file(s) on the site"
+fi
+rmdir "$TMP/notes" 2>/dev/null || true
 cp "$KEY" "$TMP/"
 cp "$REPO/.gitattributes" "$TMP/"
 : > "$TMP/.nojekyll"
@@ -89,6 +164,12 @@ HTML
     n=$(basename "$f")
     echo "<a href=\"edge/$ARCH/$n\">edge/$ARCH/$n</a>"
   done
+  if [ -d "$TMP/notes" ]; then
+    for f in "$TMP"/notes/*.md; do
+      n=$(basename "$f")
+      echo "<a href=\"notes/$n\">notes/$n</a>"
+    done
+  fi
   echo '</code></pre>'
 } >> "$TMP/index.html"
 
