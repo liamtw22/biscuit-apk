@@ -53,7 +53,7 @@ stop seeing its own updates.
 | `device-amazon-biscuit-sendspin` | The [Sendspin](https://github.com/Sendspin/sendspin-cli) player and the music visualiser that drives the ring. |
 | `device-amazon-biscuit-pulseaudio` | Configuration, pulled in automatically if PulseAudio is installed. |
 | `device-amazon-biscuit-nonfree-firmware` | No firmware: only the list that tells `mkinitfs` to put the owner's own imported firmware into the initramfs. |
-| `linux-amazon-biscuit` | The kernel. Source: [liamtw22/linux-mtk](https://github.com/liamtw22/linux-mtk/tree/biscuit-7.3.10), branch `biscuit-7.3.10`; the release page also carries a complete source archive. |
+| `linux-amazon-biscuit` | The kernel. Source: [liamtw22/linux-mtk](https://github.com/liamtw22/linux-mtk/tree/biscuit-7.3.10), branch `biscuit-7.3.10` (v1.0.1's: branch `biscuit-r247`); the release page also carries a complete source archive. |
 
 The two applications are independent - install either, both or neither:
 
@@ -64,6 +64,10 @@ apk add device-amazon-biscuit-sendspin   # + music speaker
 ```
 
 Both depend on the core package at the *same* pkgrel, so upgrade them together.
+
+Since v1.1 the feed also holds the whole of v1.0.1 (`6-r342`), on purpose. An
+Echo on v1.0 with one of the applications cannot take v1.1 with "Update all" in
+one step: it goes to v1.0.1 first, and to v1.1 with the next "Update all".
 
 ## What is deliberately not here
 
@@ -117,7 +121,7 @@ stays a few kilobytes so cloning it is cheap.
 The feed itself lives on the orphan branch `gh-pages`, which is **replaced by a
 single fresh commit on every publish**. Package binaries therefore never
 accumulate in history: a clone of the feed costs one copy of the current
-packages (about 65 MB) no matter how many releases have been made.
+packages (about 125 MB) no matter how many releases have been made.
 
 To publish a newly built feed:
 
